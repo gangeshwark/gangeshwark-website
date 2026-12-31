@@ -1,0 +1,4 @@
+{
+  "src/**/*.{astro,js,jsx,ts,tsx}": ["eslint --fix", "prettier -w"],
+  "src/**/*.{css,html,json,md,mdx}": ["prettier -w"]
+}

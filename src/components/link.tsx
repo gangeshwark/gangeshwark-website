@@ -1,4 +1,5 @@
-import { JSX, Show } from 'solid-js'
+import type { JSX } from '@solidjs/web'
+import { Show } from 'solid-js'
 
 const styles = {
   base: 'border-b border-elevate outline-none text-default',
@@ -8,20 +9,14 @@ const styles = {
 export const Link = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
   return (
     <Show
-      when={props.href?.startsWith('/')}
+      when={String(props.href ?? '').startsWith('/')}
       fallback={
-        <a
-          classList={{ [styles.base]: true, [styles.focus]: true }}
-          href={props.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          {...props}
-        >
+        <a class={[styles.base, styles.focus]} href={props.href} target="_blank" rel="noopener noreferrer" {...props}>
           {props.children}
         </a>
       }
     >
-      <a href={props.href} data-astro-prefetch="viewport" {...props} classList={{ [styles.base]: true, [styles.focus]: true }}>
+      <a href={props.href} data-astro-prefetch="viewport" {...props} class={[props.class, styles.base, styles.focus]}>
         {props.children}
       </a>
     </Show>

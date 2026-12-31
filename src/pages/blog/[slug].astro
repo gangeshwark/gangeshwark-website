@@ -1,4 +1,6 @@
 ---
+import { existsSync } from "node:fs";
+
 import { CollectionEntry, getCollection, render } from "astro:content";
 
 import { H1, Link, MDXComponents } from "@/components";
@@ -14,7 +16,7 @@ export const getStaticPaths = async () => {
 };
 
 const posts = (await getCollection("posts")).sort(
-  (a: any, z: any) => +new Date(z.data.date) - +new Date(a.data.date)
+  (a: any, z: any) => +new Date(z.data.date) - +new Date(a.data.date),
 );
 const post = Astro.props as CollectionEntry<"posts">;
 const tags = [...new Set(post.data.tags)].sort();
@@ -23,13 +25,32 @@ const { Content } = await render(post);
 const index = posts.findIndex(({ id }) => id === post.id);
 const prev = posts?.[index + 1];
 const next = posts?.[index - 1];
+
+const image = existsSync(`${process.cwd()}/public/images/${post.id}.png`)
+  ? `/images/${post.id}.png`
+  : "/profile.jpg";
+
+const postUrl = new URL(`/blog/${post.id}/`, constants.site).href;
+
+const shareUrl = new URL("https://x.com/intent/tweet");
+shareUrl.searchParams.set(
+  "text",
+  `${post.data.title} — ${post.data.description}`,
+);
+shareUrl.searchParams.set("url", postUrl);
+shareUrl.searchParams.set("via", "gangeshwark");
+shareUrl.searchParams.set("hashtags", tags.join(","));
+
+const discussUrl = new URL("https://x.com/search");
+discussUrl.searchParams.set("q", postUrl);
+discussUrl.searchParams.set("src", "typed_query");
 ---
 
 <Page
   title={`${post.data.title} | Gangeshwar Krishnamurthy`}
   description={post.data.description}
   keywords={`blog, post, ${tags.join(", ")}`}
-  image={`/images/${post.id}.png`}
+  image={image}
   type="article"
   date={post.data.date}
 >
@@ -38,7 +59,7 @@ const next = posts?.[index - 1];
 
   <div class="mt-5 text-sm">
     <span class="opacity-70">{post.data.date}</span>
-    <Link href="https://gangeshwark.com"> - Gangeshwar Krishnamurthy</Link>
+    <Link href={constants.site}> - Gangeshwar Krishnamurthy</Link>
   </div>
 
   <hr class="h-16 border-0" />
@@ -49,62 +70,59 @@ const next = posts?.[index - 1];
 
   <section class="my-8 text-sm">
     <div class="my-8 flex justify-center gap-4 sm:justify-end sm:gap-6">
-      <Link
-        href={`https://x.com/intent/tweet` +
-          `?text=${post.data.title} — ${post.data.description}` +
-          `&url=${constants.site}/blog/${post.id}` +
-          `&via=gangeshwark` +
-          `&hashtags=${tags.join(",")}`}
-      >
-        Share on X
-      </Link>
+      <Link href={shareUrl.href}>Share on X</Link>
 
-      <Link
-        href={`https://x.com/search?q=${constants.site}/blog/${post.id}&src=typed_query`}
-      >
-        Discuss on X
-      </Link>
+      <Link href={discussUrl.href}>Discuss on X</Link>
     </div>
 
     <div class="my-4 flex gap-8 text-sm">
-      {
-        prev ? (
-          <Link
-            class="mr-auto flex w-1/2 truncate rounded-sm py-2 text-left font-medium"
-            href={`/blog/${prev.id}`}
-          >
-            <span class="mr-2">←</span>
-            <span class="flex-1 truncate">{prev.data.title}</span>
-          </Link>
-        ) : null
-      }
+      {prev ? (
+        <Link
+          class="mr-auto flex w-1/2 truncate rounded-sm py-2 text-left font-medium"
+          href={`/blog/${prev.id}/`}
+        >
+          <span class="mr-2">←</span>
+          <span class="flex-1 truncate">{prev.data.title}</span>
+        </Link>
+      ) : null}
 
-      {
-        next ? (
-          <Link
-            class="ml-auto flex w-1/2 truncate rounded-sm py-2 text-right font-medium"
-            href={`/blog/${next.id}`}
-          >
-            <span class="flex-1 truncate">{next.data.title}</span>
-            <span class="ml-2">→</span>
-          </Link>
-        ) : null
-      }
+      {next ? (
+        <Link
+          class="ml-auto flex w-1/2 truncate rounded-sm py-2 text-right font-medium"
+          href={`/blog/${next.id}/`}
+        >
+          <span class="flex-1 truncate">{next.data.title}</span>
+          <span class="ml-2">→</span>
+        </Link>
+      ) : null}
     </div>
   </section>
 
   <script is:inline>
-    document.querySelectorAll(".copy-code").forEach((button) => {
-      button.addEventListener("click", (event) => {
+    if (!window.__copyCodeDelegated) {
+      window.__copyCodeDelegated = true;
+
+      document.addEventListener("click", (event) => {
+        const button =
+          event.target instanceof Element
+            ? event.target.closest(".copy-code")
+            : null;
+        if (!button) return;
+
+        const code = button.parentElement?.querySelector("code");
         navigator.clipboard
-          .writeText(String(event.target.nextSibling?.textContent))
-          .then(() => (event.target.textContent = "Copied!"))
-          .catch(() => (event.target.textContent = "Not supported"));
+          .writeText(String(code?.textContent ?? ""))
+          .then(() => (button.textContent = "Copied!"))
+          .catch(() => (button.textContent = "Not supported"));
       });
-      button.addEventListener(
-        "blur",
-        (event) => (event.target.textContent = "Copy")
-      );
-    });
+
+      document.addEventListener("focusout", (event) => {
+        const button =
+          event.target instanceof Element
+            ? event.target.closest(".copy-code")
+            : null;
+        if (button) button.textContent = "Copy";
+      });
+    }
   </script>
 </Page>

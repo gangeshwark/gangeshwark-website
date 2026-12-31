@@ -1,1 +1,27 @@
 @import "tailwindcss";
+
+@theme inline {
+  --color-default: var(--default);
+  --color-primary: var(--primary);
+  --color-neutral: var(--neutral);
+  --color-surface: var(--surface);
+  --color-elevate: var(--elevate);
+  --color-element: var(--element);
+  --color-comment: var(--comment);
+}
+
+@utility min-h-xs {
+  min-height: 20rem;
+}
+
+@utility min-h-sm {
+  min-height: 40rem;
+}
+
+@utility min-h-md {
+  min-height: 48rem;
+}
+
+@utility min-h-lg {
+  min-height: 64rem;
+}
