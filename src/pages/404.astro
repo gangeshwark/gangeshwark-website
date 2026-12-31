@@ -1,5 +1,22 @@
-<body>
-  <script is:inline>
-    window.location.pathname = "/";
-  </script>
-</body>
+---
+import { H1, Link, Text } from "@/components";
+import Page from "@/layouts/page.astro";
+---
+
+<Page
+  title="Page not found | Gangeshwar Krishnamurthy"
+  description="The requested page could not be found."
+  keywords="404, not found"
+  image="/profile.jpg"
+  type="website"
+  noindex={true}
+>
+  <section>
+    <H1>Page not found</H1>
+    <Text>The page you are looking for does not exist or may have moved.</Text>
+    <div class="flex flex-wrap gap-6">
+      <Link href="/">Go home</Link>
+      <Link href="/publications/">Publications</Link>
+    </div>
+  </section>
+</Page>
