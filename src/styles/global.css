@@ -1,3 +1,13 @@
+/* Moon in light mode, sun in dark mode. */
+.theme-icon-sun,
+[color-scheme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+[color-scheme="dark"] .theme-icon-sun {
+  display: block;
+}
+
 /* Theme toggle: the new theme spreads out of the button as a growing circle.
    Scoped to .theme-spread so page navigation transitions are unaffected. */
 .theme-spread::view-transition-group(root) {
